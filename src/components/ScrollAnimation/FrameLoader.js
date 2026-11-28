@@ -7,7 +7,7 @@ export const TOTAL_FRAMES = 192;
 
 /**
  * Dynamically generates an array of frame image URLs.
- * Matches /frames/frame_0001.png -> /frames/frame_0192.png
+ * Matches /frames/frame_0001.webp -> /frames/frame_0192.webp
  * @param {number} totalFrames 
  * @param {string} folderPath 
  * @param {string} prefix 
@@ -18,7 +18,7 @@ export function generateFramePaths(
   totalFrames = TOTAL_FRAMES,
   folderPath = '/frames',
   prefix = 'frame_',
-  extension = 'png'
+  extension = 'webp'
 ) {
   const paths = [];
   for (let i = 1; i <= totalFrames; i++) {
