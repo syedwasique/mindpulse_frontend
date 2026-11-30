@@ -77,9 +77,9 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
   const showStarters = userMessageCount === 0 && !sending;
 
   return (
-    <div className="bg-card border border-border rounded-2xl shadow-sm flex flex-col h-[70vh] min-h-[520px] overflow-hidden">
+    <div className="bg-card border border-border rounded-2xl shadow-sm flex flex-col h-[calc(100dvh-5.25rem)] min-h-[420px] sm:h-[70vh] sm:min-h-[520px] overflow-hidden">
       {/* Session header */}
-      <div className="relative px-5 py-4 border-b border-border overflow-hidden">
+      <div className="relative px-3 sm:px-5 py-3 sm:py-4 border-b border-border overflow-hidden">
         <div
           className="pointer-events-none absolute inset-0 opacity-90"
           style={{
@@ -89,12 +89,12 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
         />
         <div className="relative flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="w-10 h-10 rounded-2xl bg-brand/15 text-brand border border-brand/20 flex items-center justify-center shrink-0">
+            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-brand/15 text-brand border border-brand/20 flex items-center justify-center shrink-0">
               <HeartHandshake className="w-5 h-5" />
             </div>
             <div className="min-w-0">
               <div className="flex items-center gap-2 flex-wrap">
-                <span className="text-sm font-bold text-foreground">Wellbeing Counseling Session</span>
+                <span className="text-sm font-bold text-foreground whitespace-nowrap"><span className="sm:hidden">Your Session</span><span className="hidden sm:inline">Wellbeing Counseling Session</span></span>
                 <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-[10px] font-semibold bg-emerald-500/10 text-emerald-700 border border-emerald-500/20">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
                   Listening
@@ -112,12 +112,12 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
             onClick={() => void onEndAndAnalyze()}
             disabled={ending || sending || userMessageCount === 0}
             variant="glow"
-            className="h-9 px-4 text-xs font-semibold gap-1.5 shrink-0"
+            className="h-9 px-3 sm:px-4 text-xs font-semibold gap-1.5 shrink-0 whitespace-nowrap"
           >
             {ending ? (
               <>
                 <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                <span>Generating Report...</span>
+                <span className="sm:hidden">Analyzing…</span><span className="hidden sm:inline">Generating Report...</span>
               </>
             ) : (
               <>
@@ -131,7 +131,7 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
 
       {/* Messages */}
       <div
-        className="flex-1 overflow-y-auto p-5 space-y-4 relative"
+        className="flex-1 overflow-y-auto p-3 sm:p-5 space-y-4 relative"
         style={{
           background:
             'radial-gradient(ellipse 70% 50% at 50% 0%, color-mix(in oklab, hsl(var(--brand)) 6%, transparent), transparent 60%), hsl(var(--background))',
@@ -234,7 +234,7 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
       {/* Composer */}
       <form
         onSubmit={handleSubmit}
-        className="p-4 border-t border-border bg-card/95 backdrop-blur-sm flex items-end gap-3"
+        className="p-3 sm:p-4 border-t border-border bg-card/95 backdrop-blur-sm flex items-end gap-2 sm:gap-3"
       >
         <textarea
           value={draft}

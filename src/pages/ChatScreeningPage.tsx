@@ -167,23 +167,25 @@ export const ChatScreeningPage: React.FC = () => {
   return (
     <div className="min-h-screen bg-background text-foreground flex flex-col font-sans">
       {/* Top Bar */}
-      <header className="h-14 bg-card border-b border-border px-4 flex items-center justify-between sticky top-0 z-30 backdrop-blur-md">
-        <div className="flex items-center gap-3">
+      <header className="h-14 bg-card border-b border-border px-3 sm:px-4 flex items-center justify-between gap-2 sticky top-0 z-30 backdrop-blur-md">
+        <div className="flex items-center gap-2 sm:gap-3 min-w-0">
           <button
             onClick={() => navigate('/dashboard')}
             className="p-1.5 rounded-lg hover:bg-secondary text-muted-foreground hover:text-foreground transition-colors"
             title="Back to Dashboard"
+            aria-label="Back to Dashboard"
           >
             <ArrowLeft className="w-4 h-4" />
           </button>
-          <div className="h-4 w-px bg-border" />
-          <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-brand/15 text-brand flex items-center justify-center">
+          <div className="h-4 w-px bg-border hidden sm:block" />
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="w-8 h-8 flex-shrink-0 rounded-lg bg-brand/15 text-brand flex items-center justify-center">
               <MessageCircleHeart className="w-4 h-4" />
             </div>
-            <div>
-              <span className="font-bold text-sm sm:text-base text-foreground block leading-tight">
-                MindPulse Wellbeing Counseling
+            <div className="min-w-0">
+              <span className="font-bold text-sm sm:text-base text-foreground block leading-tight truncate">
+                <span className="sm:hidden">Wellbeing Check-In</span>
+                <span className="hidden sm:inline">MindPulse Wellbeing Counseling</span>
               </span>
               <span className="text-[11px] text-muted-foreground hidden sm:block">
                 Supportive listening · English &amp; Roman Urdu · Silent screening
@@ -197,15 +199,17 @@ export const ChatScreeningPage: React.FC = () => {
             void loadPastSessions();
             setShowSessionsModal(true);
           }}
-          className="px-3 py-1.5 rounded-xl bg-secondary hover:bg-secondary/80 border border-border text-xs font-semibold text-foreground flex items-center gap-1.5 transition-colors"
+          className="flex-shrink-0 whitespace-nowrap px-3 py-1.5 rounded-xl bg-secondary hover:bg-secondary/80 border border-border text-xs font-semibold text-foreground flex items-center gap-1.5 transition-colors"
+          aria-label="Past sessions"
         >
           <History className="w-3.5 h-3.5 text-brand" />
-          <span>Past Sessions ({pastSessions.length})</span>
+          <span className="sm:hidden">History ({pastSessions.length})</span>
+          <span className="hidden sm:inline">Past Sessions ({pastSessions.length})</span>
         </button>
       </header>
 
       {/* Main Content */}
-      <main className="flex-1 max-w-5xl w-full mx-auto p-4 sm:p-6 space-y-5">
+      <main className="flex-1 max-w-5xl w-full mx-auto p-3 sm:p-6 space-y-4 sm:space-y-5">
         {error && stage !== 'consent' && (
           <div className="p-3.5 rounded-xl bg-red-500/10 border border-red-300 text-red-700 text-xs flex items-center gap-2">
             <AlertTriangle className="w-4 h-4 shrink-0" />
@@ -248,7 +252,7 @@ export const ChatScreeningPage: React.FC = () => {
               initial={{ opacity: 0, scale: 0.96 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.96 }}
-              className="bg-card border border-border rounded-2xl w-full max-w-2xl max-h-[80vh] flex flex-col shadow-2xl overflow-hidden"
+              className="bg-card border border-border rounded-2xl w-full max-w-2xl max-h-[85vh] flex flex-col shadow-2xl overflow-hidden"
             >
               <div className="px-5 py-4 border-b border-border flex items-center justify-between">
                 <div className="flex items-center gap-2">
@@ -263,7 +267,7 @@ export const ChatScreeningPage: React.FC = () => {
                 </button>
               </div>
 
-              <div className="flex-1 overflow-y-auto p-5 space-y-3">
+              <div className="flex-1 overflow-y-auto p-3 sm:p-5 space-y-3">
                 {loadingSessions ? (
                   <p className="text-xs text-muted-foreground text-center py-8 font-mono">
                     Loading sessions...
@@ -278,7 +282,7 @@ export const ChatScreeningPage: React.FC = () => {
                     return (
                       <div
                         key={s.session_id}
-                        className="p-4 rounded-xl bg-background border border-border flex items-center justify-between gap-3 hover:border-brand/50 transition-colors"
+                        className="p-4 rounded-xl bg-background border border-border flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:border-brand/50 transition-colors"
                       >
                         <div className="space-y-1 min-w-0">
                           <div className="flex flex-wrap items-center gap-2">
@@ -298,7 +302,7 @@ export const ChatScreeningPage: React.FC = () => {
                           </p>
                         </div>
 
-                        <div className="flex items-center gap-2 shrink-0">
+                        <div className="flex items-center justify-end gap-2 shrink-0">
                           {rep && (
                             <button
                               onClick={() => {

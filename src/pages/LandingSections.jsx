@@ -175,7 +175,7 @@ export const LandingSections = () => {
       {/* ============================================================
           CORE CAPABILITIES - INFINITE AUTO-SCROLLING HORIZONTAL MARQUEE
          ============================================================ */}
-      <section id="features" ref={featuresRef} className="py-24 bg-secondary/40 border-y border-border overflow-hidden relative">
+      <section id="features" ref={featuresRef} className="py-16 sm:py-24 bg-secondary/40 border-y border-border overflow-hidden relative">
         <div className="max-w-7xl mx-auto px-6 mb-14 text-center gsap-features-header">
           <div className="max-w-2xl mx-auto">
             <h2 className="text-xs font-mono font-semibold tracking-wider text-cyan-400 uppercase mb-3">
@@ -205,7 +205,7 @@ export const LandingSections = () => {
               return (
                 <div
                   key={`${card.id}-${idx}`}
-                  className="w-[300px] sm:w-[360px] md:w-[390px] flex-shrink-0 p-6 sm:p-8 rounded-3xl bg-card border border-border hover:border-cyan-500/50 transition-all duration-300 hover:shadow-2xl group/card cursor-pointer select-none"
+                  className="w-[280px] sm:w-[360px] md:w-[390px] flex-shrink-0 p-6 sm:p-8 rounded-3xl bg-card border border-border hover:border-cyan-500/50 transition-all duration-300 hover:shadow-2xl group/card cursor-pointer select-none"
                 >
                   <div className="w-12 h-12 rounded-2xl bg-cyan-500/10 border border-cyan-500/20 flex items-center justify-center mb-5 text-cyan-400 group-hover/card:scale-110 transition-transform shadow-[0_0_15px_rgba(6,182,212,0.2)]">
                     <IconComponent className="w-6 h-6" />
@@ -224,7 +224,7 @@ export const LandingSections = () => {
       </section>
 
       {/* How It Works (3-Step Visual) */}
-      <section id="how-it-works" ref={stepsRef} className="py-24 px-6 max-w-7xl mx-auto">
+      <section id="how-it-works" ref={stepsRef} className="py-16 sm:py-24 px-4 sm:px-6 max-w-7xl mx-auto">
         <div className="text-center max-w-2xl mx-auto mb-16">
           <h2 className="text-xs font-mono font-semibold tracking-wider text-cyan-400 uppercase mb-3">
             Workflow Engine
@@ -234,9 +234,9 @@ export const LandingSections = () => {
           </h3>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 relative">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-5 sm:gap-8 relative">
           {/* Step 1 */}
-          <div className="gsap-step-card p-8 rounded-2xl bg-card border border-border relative shadow-sm">
+          <div className="gsap-step-card p-6 sm:p-8 rounded-2xl bg-card border border-border relative shadow-sm">
             <div className="text-xs font-mono text-cyan-400 font-bold mb-4 flex items-center justify-between">
               <span>STEP 01</span>
               <span className="w-8 h-8 rounded-full bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-center text-cyan-400">1</span>
@@ -251,7 +251,7 @@ export const LandingSections = () => {
           </div>
 
           {/* Step 2 */}
-          <div className="gsap-step-card p-8 rounded-2xl bg-card border border-border relative shadow-sm">
+          <div className="gsap-step-card p-6 sm:p-8 rounded-2xl bg-card border border-border relative shadow-sm">
             <div className="text-xs font-mono text-cyan-400 font-bold mb-4 flex items-center justify-between">
               <span>STEP 02</span>
               <span className="w-8 h-8 rounded-full bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-center text-cyan-400">2</span>
@@ -266,7 +266,7 @@ export const LandingSections = () => {
           </div>
 
           {/* Step 3 */}
-          <div className="gsap-step-card p-8 rounded-2xl bg-card border border-border relative shadow-sm">
+          <div className="gsap-step-card p-6 sm:p-8 rounded-2xl bg-card border border-border relative shadow-sm">
             <div className="text-xs font-mono text-cyan-400 font-bold mb-4 flex items-center justify-between">
               <span>STEP 03</span>
               <span className="w-8 h-8 rounded-full bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-center text-cyan-400">3</span>
@@ -283,8 +283,8 @@ export const LandingSections = () => {
       </section>
 
       {/* Credibility & Scientific Validation */}
-      <section id="validation" ref={credibilityRef} className="py-20 px-6 bg-secondary/30 border-t border-border">
-        <div className="max-w-5xl mx-auto rounded-3xl bg-card border border-border p-8 sm:p-12 relative overflow-hidden shadow-xl">
+      <section id="validation" ref={credibilityRef} className="py-14 sm:py-20 px-4 sm:px-6 bg-secondary/30 border-t border-border">
+        <div className="max-w-5xl mx-auto rounded-3xl bg-card border border-border p-6 sm:p-12 relative overflow-hidden shadow-xl">
           <div className="flex items-center space-x-3 mb-6">
             <div className="w-10 h-10 rounded-xl bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-center text-cyan-400">
               <Scale className="w-5 h-5" />
@@ -320,10 +320,10 @@ export const LandingSections = () => {
       </section>
 
       {/* CTA Footer */}
-      <footer className="py-16 px-6 bg-secondary/50 border-t border-border">
+      <footer className="py-12 sm:py-16 px-4 sm:px-6 bg-secondary/50 border-t border-border">
         <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-8">
-          <div className="flex items-center space-x-4">
-            <div className="w-16 h-16 rounded-2xl bg-slate-950 border-2 border-cyan-500/40 flex items-center justify-center overflow-hidden shadow-[0_0_25px_rgba(6,182,212,0.4)] flex-shrink-0">
+          <div className="flex items-center gap-4">
+            <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-slate-950 border-2 border-cyan-500/40 flex items-center justify-center overflow-hidden shadow-[0_0_25px_rgba(6,182,212,0.4)] flex-shrink-0">
               <img
                 src="/logo.png"
                 alt="MindPulse Logo"
@@ -331,25 +331,26 @@ export const LandingSections = () => {
               />
             </div>
             <div>
-              <span className="text-2xl font-bold text-foreground tracking-tight">MindPulse AI Console</span>
+              <span className="text-xl sm:text-2xl font-bold text-foreground tracking-tight">MindPulse AI Console</span>
               <p className="text-xs sm:text-sm text-muted-foreground mt-0.5">
                 Natural Language Psychological Diagnostics & Sentiment Analysis Tool.
               </p>
             </div>
           </div>
 
-          <div className="flex items-center space-x-3">
+          <div className="grid grid-cols-2 sm:flex sm:items-center gap-3 w-full sm:w-auto">
             <a
               href="https://twitter.com"
               target="_blank"
               rel="noopener noreferrer"
-              className="px-5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 hover:border-cyan-400 text-white text-sm font-semibold transition-all flex items-center space-x-2 cursor-pointer"
+              className="justify-center whitespace-nowrap px-4 sm:px-5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 hover:border-cyan-400 text-white text-sm font-semibold transition-all flex items-center gap-2 cursor-pointer"
             >
               <MessageSquare className="w-4 h-4 text-cyan-400" />
               <span>Explore Tweets</span>
             </a>
-            <Button onClick={() => navigate('/dashboard')} variant="glow">
-              <span>Open Dashboard</span>
+            <Button onClick={() => navigate('/dashboard')} variant="glow" className="whitespace-nowrap h-auto py-2.5">
+              <span className="sm:hidden">Dashboard</span>
+              <span className="hidden sm:inline">Open Dashboard</span>
               <ArrowRight className="w-4 h-4 ml-1" />
             </Button>
           </div>

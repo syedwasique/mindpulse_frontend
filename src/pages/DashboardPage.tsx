@@ -65,6 +65,11 @@ import { Button } from '@/components/ui/button';
 import { CopingChatBot } from '../components/CopingChatBot';
 import SubEmotionBreakdown from '../components/SubEmotionBreakdown';
 
+// Phone-width helpers for chart labels (bars are ~45px wide on phones, so long names get trimmed)
+const isNarrowScreen = () => typeof window !== 'undefined' && window.innerWidth < 640;
+const SHORT_AXIS_LABELS: Record<string, string> = { Depression: 'Sad', Happiness: 'Happy' };
+const shortAxisLabel = (label: string) => (isNarrowScreen() ? SHORT_AXIS_LABELS[label] ?? label : label);
+
 // Sample Presets for Quick Testing
 const PRESETS = [
   {
@@ -599,9 +604,25 @@ export const DashboardPage: React.FC = () => {
     };
   }, [history]);
 
+  // Top-bar actions, rendered as a labelled row on desktop and a compact icon grid on phones
+  const headerActions: { key: string; label: string; short: string; title?: string; icon: React.ElementType; tone: string; iconTone?: string; onClick: () => void }[] = [
+    { key: 'analytics', label: 'Weekly Analytics', short: 'Analytics', icon: TrendingUp, iconTone: 'text-brand',
+      tone: 'bg-secondary hover:bg-secondary/80 border-border text-foreground', onClick: () => setShowAnalyticsModal(true) },
+    { key: 'breathing', label: 'Guided Breathing', short: 'Breathe', icon: Wind,
+      tone: 'bg-brand/10 hover:bg-brand/20 border-brand/30 text-brand shadow-sm',
+      onClick: () => { setBreathingActive(false); setCycleCount(0); setShowBreathingModal(true); } },
+    { key: 'log', label: `Log (${history.length})`, short: `Log (${history.length})`, icon: History, iconTone: 'text-brand',
+      tone: 'bg-secondary hover:bg-secondary/80 border-border text-foreground', onClick: () => setShowHistoryModal(true) },
+    { key: 'screening', label: 'Chat Screening', short: 'Screening', icon: MessageCircleHeart,
+      tone: 'bg-emerald-500/10 hover:bg-emerald-500/20 border-emerald-500/30 text-emerald-700 shadow-sm', onClick: () => navigate('/screening') },
+    { key: 'tweets', label: 'Explore Tweets', short: 'Tweets', icon: MessageSquare,
+      title: "Open X (Twitter) — use the MindPulse extension's Analyze button on any post",
+      tone: 'bg-cyan-500/10 hover:bg-cyan-500/20 border-cyan-500/30 text-cyan-600 shadow-sm',
+      onClick: () => window.open('https://x.com', '_blank', 'noopener,noreferrer') },
+  ];
 
   return (
-    <div className="min-h-screen bg-background text-foreground flex flex-col font-sans selection:bg-brand/20">
+    <div className="min-h-screen bg-background text-foreground flex flex-col font-sans selection:bg-brand/20 overflow-x-clip">
       <svg width="0" height="0">
         <defs>
           <linearGradient id="brandGradient" x1="0" y1="0" x2="0" y2="1">
@@ -624,67 +645,73 @@ export const DashboardPage: React.FC = () => {
       </svg>
 
       {/* Console Top Bar */}
-      <header className="h-14 bg-card border-b border-border px-4 flex items-center justify-between z-30 sticky top-0 backdrop-blur-md">
-        <div className="flex items-center space-x-3">
-          <button onClick={() => navigate('/')} className="p-1.5 rounded-lg hover:bg-secondary text-muted-foreground hover:text-foreground transition-colors">
-            <ArrowLeft className="w-4 h-4" />
-          </button>
-          <div className="h-4 w-px bg-border" />
-          <div className="flex items-center space-x-3">
-            <div className="w-10 h-10 rounded-xl bg-slate-950 border border-cyan-500/40 flex items-center justify-center p-0 overflow-hidden shadow-md flex-shrink-0">
-              <img src="/logo.png" alt="MindPulse Logo" className="w-full h-full object-contain scale-[1.7] drop-shadow-[0_0_6px_rgba(6,182,212,0.6)]" />
+      <header className="bg-card border-b border-border z-30 sticky top-0 backdrop-blur-md">
+        <div className="h-14 px-3 sm:px-4 flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+            <button onClick={() => navigate('/')} aria-label="Back to home" className="p-1.5 rounded-lg hover:bg-secondary text-muted-foreground hover:text-foreground transition-colors flex-shrink-0">
+              <ArrowLeft className="w-4 h-4" />
+            </button>
+            <div className="h-4 w-px bg-border hidden sm:block" />
+            <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+              <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-slate-950 border border-cyan-500/40 flex items-center justify-center p-0 overflow-hidden shadow-md flex-shrink-0">
+                <img src="/logo.png" alt="MindPulse Logo" className="w-full h-full object-contain scale-[1.7] drop-shadow-[0_0_6px_rgba(6,182,212,0.6)]" />
+              </div>
+              <span className="font-extrabold text-base sm:text-lg tracking-tight text-foreground truncate">
+                <span className="lg:hidden">MindPulse</span>
+                <span className="hidden lg:inline">MindPulse Mental Health Hub</span>
+              </span>
             </div>
-            <span className="font-extrabold text-base sm:text-lg tracking-tight text-foreground">MindPulse Mental Health Hub</span>
+          </div>
+
+          <div className="flex items-center gap-2 text-xs flex-shrink-0">
+            <div className="hidden sm:flex items-center gap-2">
+              {headerActions.map((a) => (
+                <button key={a.key} onClick={a.onClick} title={a.title} aria-label={a.label} className={`px-3 py-1.5 rounded-xl border font-semibold flex items-center gap-1.5 transition-all whitespace-nowrap ${a.tone}`}>
+                  <a.icon className={`w-3.5 h-3.5 ${a.iconTone ?? ''}`} />
+                  <span className="hidden xl:inline">{a.label}</span>
+                </button>
+              ))}
+              <div className="h-4 w-px bg-border mx-1" />
+            </div>
+            {currentUser && (
+              <div className="flex items-center gap-1.5">
+                <div className="flex items-center gap-1.5 px-1.5 sm:px-2.5 py-1 rounded-xl bg-secondary/80 border border-border text-xs">
+                  {currentUser.photoURL ? (
+                    <img src={currentUser.photoURL} alt="User" referrerPolicy="no-referrer" className="w-5 h-5 rounded-full object-cover border border-brand/30" />
+                  ) : (
+                    <div className="w-5 h-5 rounded-full bg-brand/10 text-brand flex items-center justify-center text-[10px] font-bold">
+                      {currentUser.isGuest ? 'G' : (currentUser.displayName || currentUser.email || 'U')[0].toUpperCase()}
+                    </div>
+                  )}
+                  <span className="hidden sm:inline max-w-[120px] truncate font-medium text-foreground">
+                    {currentUser.isGuest ? 'Guest User' : currentUser.displayName || currentUser.email?.split('@')[0]}
+                  </span>
+                </div>
+                <button onClick={async () => { await logout(); navigate('/signin'); }} aria-label="Sign out" title="Sign out" className="p-1.5 rounded-xl hover:bg-red-500/10 text-muted-foreground hover:text-red-600 transition-colors border border-transparent hover:border-red-500/20">
+                  <LogOut className="w-4 h-4" />
+                </button>
+              </div>
+            )}
           </div>
         </div>
 
-        <div className="flex items-center space-x-2 text-xs">
-          <button onClick={() => setShowAnalyticsModal(true)} className="px-3 py-1.5 rounded-xl bg-secondary hover:bg-secondary/80 border border-border text-foreground font-semibold flex items-center space-x-1.5 transition-all">
-            <TrendingUp className="w-3.5 h-3.5 text-brand" />
-            <span className="hidden sm:inline">Weekly Analytics</span>
-          </button>
-          <button onClick={() => { setBreathingActive(false); setCycleCount(0); setShowBreathingModal(true); }} className="px-3 py-1.5 rounded-xl bg-brand/10 hover:bg-brand/20 border border-brand/30 text-brand font-semibold flex items-center space-x-1.5 transition-all shadow-sm">
-            <Wind className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">Guided Breathing</span>
-          </button>
-          <button onClick={() => setShowHistoryModal(true)} className="px-3 py-1.5 rounded-xl bg-secondary hover:bg-secondary/80 border border-border text-foreground font-medium flex items-center space-x-1.5 transition-all">
-            <History className="w-3.5 h-3.5 text-brand" />
-            <span className="hidden sm:inline">Log ({history.length})</span>
-          </button>
-          <button onClick={() => navigate('/screening')} className="px-3 py-1.5 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/30 text-emerald-700 font-semibold flex items-center space-x-1.5 transition-all shadow-sm">
-            <MessageCircleHeart className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">Chat Screening</span>
-          </button>
-          <button onClick={() => window.open('https://x.com', '_blank', 'noopener,noreferrer')} title="Open X (Twitter) — use the MindPulse extension's Analyze button on any post" className="px-3 py-1.5 rounded-xl bg-cyan-500/10 hover:bg-cyan-500/20 border border-cyan-500/30 text-cyan-400 font-semibold flex items-center space-x-1.5 transition-all shadow-sm">
-            <MessageSquare className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">Explore Tweets</span>
-          </button>
-          <div className="h-4 w-px bg-border mx-1" />
-          {currentUser && (
-            <div className="flex items-center space-x-1.5">
-              <div className="flex items-center space-x-1.5 px-2.5 py-1 rounded-xl bg-secondary/80 border border-border text-xs">
-                {currentUser.photoURL && <img src={currentUser.photoURL} alt="User" referrerPolicy="no-referrer" className="w-5 h-5 rounded-full object-cover border border-brand/30" />}
-                <div className="w-5 h-5 rounded-full bg-brand/10 text-brand flex items-center justify-center text-[10px] font-bold">
-                  {currentUser.isGuest ? 'G' : (currentUser.displayName || currentUser.email || 'U')[0].toUpperCase()}
-                </div>
-                <span className="max-w-[80px] sm:max-w-[120px] truncate font-medium text-foreground">
-                  {currentUser.isGuest ? 'Guest User' : currentUser.displayName || currentUser.email?.split('@')[0]}
-                </span>
-              </div>
-              <button onClick={async () => { await logout(); navigate('/signin'); }} className="p-1.5 rounded-xl hover:bg-red-500/10 text-muted-foreground hover:text-red-600 transition-colors border border-transparent hover:border-red-500/20">
-                <LogOut className="w-4 h-4" />
-              </button>
-            </div>
-          )}
-        </div>
+        {/* Mobile action bar: icon + short label, evenly spaced */}
+        <nav className="sm:hidden grid grid-cols-5 gap-1 px-2 pb-2">
+          {headerActions.map((a) => (
+            <button key={a.key} onClick={a.onClick} title={a.title} aria-label={a.label} className={`flex flex-col items-center justify-center gap-1 py-1.5 rounded-xl border text-[10px] font-semibold leading-none transition-all ${a.tone}`}>
+              <a.icon className={`w-4 h-4 ${a.iconTone ?? ''}`} />
+              <span className="truncate max-w-full px-0.5">{a.short}</span>
+            </button>
+          ))}
+        </nav>
       </header>
 
-      <div className="bg-secondary/30 border-b border-border px-6 py-2 flex items-center justify-between text-xs text-muted-foreground">
-        <div className="flex items-center space-x-2 font-mono">
-          <span className="text-brand">MindPulse Engine</span><span>/</span>
-          <span className="text-foreground font-semibold">Diagnostic Analytics Dashboard</span>
+      <div className="bg-secondary/30 border-b border-border px-4 sm:px-6 py-2 flex items-center justify-between text-xs text-muted-foreground">
+        <div className="flex items-center gap-2 font-mono min-w-0">
+          <span className="text-brand hidden sm:inline">MindPulse Engine</span><span className="hidden sm:inline">/</span>
+          <span className="text-foreground font-semibold truncate">Diagnostic Analytics Dashboard</span>
         </div>
-        <div className="font-mono text-muted-foreground hidden md:flex items-center space-x-3">
+        <div className="font-mono text-muted-foreground hidden xl:flex items-center space-x-3 whitespace-nowrap">
           <span>Analyses: <strong className="text-foreground">{userStats.total_analyses}</strong></span>
           <span>•</span>
           <span>Screenings: <strong className="text-foreground">{userStats.total_sessions}</strong></span>
@@ -694,15 +721,17 @@ export const DashboardPage: React.FC = () => {
       </div>
 
       <div className="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 space-y-6">
-        <div className="bg-card border border-border rounded-2xl p-5 shadow-sm space-y-4">
-          <div className="flex items-center justify-between">
-            <label className="text-xs font-mono font-semibold uppercase tracking-wider text-muted-foreground flex items-center space-x-2">
-              <Terminal className="w-4 h-4 text-brand" />
-              <span>Input Text or Speak Aloud for Diagnostics</span>
+        <div className="bg-card border border-border rounded-2xl p-4 sm:p-5 shadow-sm space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <label className="text-xs font-mono font-semibold uppercase tracking-wider text-muted-foreground flex items-center gap-2 min-w-0">
+              <Terminal className="w-4 h-4 text-brand flex-shrink-0" />
+              <span className="sm:hidden">Input Text or Speak</span>
+              <span className="hidden sm:inline">Input Text or Speak Aloud for Diagnostics</span>
             </label>
-            <button onClick={toggleRecording} className={`px-3 py-1 rounded-xl text-xs font-mono font-semibold flex items-center space-x-1.5 transition-all border ${isRecording ? 'bg-red-500 text-white border-red-600 animate-pulse shadow-md' : 'bg-brand/10 text-brand border-brand/30 hover:bg-brand/20'}`}>
+            <button onClick={toggleRecording} className={`px-3 py-1.5 rounded-xl text-xs font-mono font-semibold flex items-center gap-1.5 transition-all border whitespace-nowrap ${isRecording ? 'bg-red-500 text-white border-red-600 animate-pulse shadow-md' : 'bg-brand/10 text-brand border-brand/30 hover:bg-brand/20'}`}>
               {isRecording ? <MicOff className="w-3.5 h-3.5" /> : <Mic className="w-3.5 h-3.5" />}
-              <span>{isRecording ? 'Listening... Stop Recording' : 'Voice Journaling (Mic)'}</span>
+              <span className="sm:hidden">{isRecording ? 'Stop' : 'Voice (Mic)'}</span>
+              <span className="hidden sm:inline">{isRecording ? 'Listening... Stop Recording' : 'Voice Journaling (Mic)'}</span>
             </button>
           </div>
           <textarea value={inputText} onChange={(e) => setInputText(e.target.value)} placeholder="Type or click 'Voice Journaling' above to speak your thoughts aloud..." rows={4} className="w-full bg-background border border-border rounded-xl p-4 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-brand focus:ring-1 focus:ring-brand font-sans resize-none transition-all" />
@@ -715,11 +744,11 @@ export const DashboardPage: React.FC = () => {
                 </button>
               ))}
             </div>
-            <div className="flex items-center space-x-3">
-              <button onClick={handleRandomSample} className="text-xs text-brand hover:text-brand/80 font-mono transition-colors flex items-center gap-1" disabled={loading}>
+            <div className="flex items-center justify-between sm:justify-end gap-3 w-full sm:w-auto">
+              <button onClick={handleRandomSample} className="text-xs text-brand hover:text-brand/80 font-mono transition-colors flex items-center gap-1 whitespace-nowrap" disabled={loading}>
                 <RefreshCw className="w-3.5 h-3.5" /> Random Sample
               </button>
-              <Button onClick={() => handleAnalyze()} disabled={loading || !inputText.trim()} variant="glow" className="h-9 px-5 text-xs font-semibold">
+              <Button onClick={() => handleAnalyze()} disabled={loading || !inputText.trim()} variant="glow" className="h-10 sm:h-9 px-5 text-xs font-semibold whitespace-nowrap">
                 {loading ? <><RefreshCw className="w-4 h-4 animate-spin" /><span>Analyzing...</span></> : <><Zap className="w-4 h-4" /><span>Run Full Analysis</span></>}
               </Button>
             </div>
@@ -811,12 +840,12 @@ export const DashboardPage: React.FC = () => {
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
               {/* COLUMN 1: SENTIMENT ANALYSIS */}
               <div className="space-y-5">
-                <div className="bg-card border-b-2 border-brand/50 rounded-2xl p-4 shadow-sm flex items-center justify-between">
+                <div className="bg-card border-b-2 border-brand/50 rounded-2xl p-4 shadow-sm flex items-center justify-between gap-3">
                   <div className="flex items-center space-x-3">
                     <div className="w-9 h-9 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 flex items-center justify-center"><Smile className="w-5 h-5" /></div>
                     <div><h3 className="text-base font-bold text-foreground">1. Sentiment Analysis</h3><p className="text-xs text-muted-foreground">Tone & emotional polarity</p></div>
                   </div>
-                  <span className="text-xs font-mono font-semibold px-2.5 py-1 rounded bg-emerald-500/10 text-emerald-600 border border-emerald-500/20">Sentiment Engine</span>
+                  <span className="hidden sm:inline-block whitespace-nowrap text-xs font-mono font-semibold px-2.5 py-1 rounded bg-emerald-500/10 text-emerald-600 border border-emerald-500/20">Sentiment Engine</span>
                 </div>
 
                 <div className="bg-card border border-border rounded-2xl p-5 shadow-sm space-y-4">
@@ -850,7 +879,7 @@ export const DashboardPage: React.FC = () => {
                   <div className="h-44 w-full pt-2">
                     <ResponsiveContainer width="100%" height="100%">
                       <BarChart data={getClassProbabilitiesData()} margin={{ top: 10, right: 10, left: -25, bottom: 0 }}>
-                        <XAxis dataKey="name" stroke="hsl(var(--muted-foreground))" tick={{ fill: 'hsl(var(--foreground))', fontSize: 10 }} />
+                        <XAxis dataKey="name" interval={0} tickFormatter={shortAxisLabel} stroke="hsl(var(--muted-foreground))" tick={{ fill: 'hsl(var(--foreground))', fontSize: isNarrowScreen() ? 9 : 10 }} />
                         <YAxis stroke="hsl(var(--muted-foreground))" tick={{ fill: 'hsl(var(--foreground))', fontSize: 10 }} domain={[0, 100]} />
                         <Tooltip cursor={{fill: 'hsl(var(--secondary))'}} contentStyle={{ backgroundColor: 'hsl(var(--card))', borderColor: 'hsl(var(--border))', color: 'hsl(var(--foreground))', borderRadius: '8px' }} />
                         <Bar dataKey="probability" radius={[6, 6, 0, 0]} animationDuration={1500}>
@@ -894,12 +923,12 @@ export const DashboardPage: React.FC = () => {
 
               {/* COLUMN 2: PSYCHOLOGICAL ANALYSIS */}
               <div className="space-y-5">
-                <div className="bg-card border-b-2 border-brand/50 rounded-2xl p-4 shadow-sm flex items-center justify-between">
+                <div className="bg-card border-b-2 border-brand/50 rounded-2xl p-4 shadow-sm flex items-center justify-between gap-3">
                   <div className="flex items-center space-x-3">
                     <div className="w-9 h-9 rounded-xl bg-brand/10 border border-brand/20 text-brand flex items-center justify-center"><HeartPulse className="w-5 h-5" /></div>
                     <div><h3 className="text-base font-bold text-foreground">2. Psychological Analysis</h3><p className="text-xs text-muted-foreground">5 Clinical mental health dimensions</p></div>
                   </div>
-                  <span className="text-xs font-mono font-semibold px-2.5 py-1 rounded bg-brand/10 text-brand border border-brand/20">Psychological Profile</span>
+                  <span className="hidden sm:inline-block whitespace-nowrap text-xs font-mono font-semibold px-2.5 py-1 rounded bg-brand/10 text-brand border border-brand/20">Psychological Profile</span>
                 </div>
 
                 {/* Enriched Psychological Dimension Cards */}
@@ -969,8 +998,8 @@ export const DashboardPage: React.FC = () => {
                     <ResponsiveContainer width="100%" height="100%">
                       <RadarChart data={getPsychologicalChartData()}>
                         <PolarGrid stroke="hsl(var(--border))" />
-                        <PolarAngleAxis dataKey="subject" stroke="hsl(var(--muted-foreground))" tick={{ fill: 'hsl(var(--foreground))', fontSize: 11 }} />
-                        <PolarRadiusAxis angle={30} domain={[0, 100]} stroke="hsl(var(--border))" />
+                        <PolarAngleAxis dataKey="subject" stroke="hsl(var(--muted-foreground))" tick={{ fill: 'hsl(var(--foreground))', fontSize: isNarrowScreen() ? 10 : 11 }} />
+                        <PolarRadiusAxis angle={30} domain={[0, 100]} stroke="hsl(var(--border))" tick={!isNarrowScreen()} axisLine={!isNarrowScreen()} />
                         <Radar name="Intensity" dataKey="value" stroke="hsl(var(--brand))" fill="hsl(var(--brand))" fillOpacity={0.35} animationDuration={1500} />
                       </RadarChart>
                     </ResponsiveContainer>
@@ -980,14 +1009,14 @@ export const DashboardPage: React.FC = () => {
             </div>
 
             {/* CONDITIONAL THERAPY TOOLKIT */}
-            <div className="bg-card border border-border rounded-2xl p-6 shadow-sm space-y-5">
-              <div className="flex items-center justify-between border-b border-border pb-4">
+            <div className="bg-card border border-border rounded-2xl p-4 sm:p-6 shadow-sm space-y-5">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
                 <div className="flex items-center space-x-3">
                   <div className="w-10 h-10 rounded-xl bg-brand/10 border border-brand/20 text-brand flex items-center justify-center"><Compass className="w-5 h-5" /></div>
                   <div><h3 className="text-base font-bold text-foreground">Dynamic Therapy Toolkit</h3><p className="text-xs text-muted-foreground">Tailored strategies based on your results</p></div>
                 </div>
                 <button onClick={() => { setBreathingActive(false); setCycleCount(0); setShowBreathingModal(true); }} className="px-3.5 py-1.5 rounded-xl bg-brand text-primary-foreground text-xs font-semibold hover:bg-brand/90 transition-all flex items-center space-x-1.5 shadow-sm">
-                  <Wind className="w-4 h-4" /><span>Start Breathing</span>
+                  <Wind className="w-4 h-4" /><span className="whitespace-nowrap">Start Breathing</span>
                 </button>
               </div>
 
@@ -1095,7 +1124,7 @@ export const DashboardPage: React.FC = () => {
       <AnimatePresence>
       {showAnalyticsModal && (
         <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-          <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.95 }} className="bg-card border border-border rounded-3xl w-full max-w-3xl p-6 shadow-2xl space-y-5">
+          <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.95 }} className="bg-card border border-border rounded-3xl w-full max-w-3xl max-h-[90vh] overflow-y-auto p-4 sm:p-6 shadow-2xl space-y-5">
             <div className="flex items-center justify-between border-b border-border pb-3">
               <div className="flex items-center space-x-3">
                 <div className="w-9 h-9 rounded-xl bg-brand/10 text-brand flex items-center justify-center font-bold"><TrendingUp className="w-5 h-5" /></div>
@@ -1108,14 +1137,14 @@ export const DashboardPage: React.FC = () => {
               <div className="p-12 text-center text-xs text-muted-foreground font-mono space-y-2"><Activity className="w-8 h-8 text-brand mx-auto mb-2 opacity-50" /><p className="font-bold text-foreground">No entries yet</p></div>
             ) : (
               <div className="space-y-4">
-                <div className="flex justify-between items-end">
-                  <div className="flex gap-4">
-                    <div className="flex flex-col items-center p-3 bg-emerald-500/10 rounded-xl border border-emerald-500/20"><span className="text-2xl font-bold text-emerald-600">{moodStats.pos}</span><span className="text-[10px] uppercase font-bold text-emerald-600">Positive</span></div>
-                    <div className="flex flex-col items-center p-3 bg-secondary rounded-xl border border-border"><span className="text-2xl font-bold text-foreground">{moodStats.neu}</span><span className="text-[10px] uppercase font-bold text-muted-foreground">Neutral</span></div>
-                    <div className="flex flex-col items-center p-3 bg-red-500/10 rounded-xl border border-red-500/20"><span className="text-2xl font-bold text-red-600">{moodStats.neg}</span><span className="text-[10px] uppercase font-bold text-red-600">Negative</span></div>
-                    <div className="flex flex-col items-center p-3 bg-brand/10 rounded-xl border border-brand/20 ml-4"><span className="text-2xl font-bold text-brand">{moodStats.avg}%</span><span className="text-[10px] uppercase font-bold text-brand">Avg Score</span></div>
+                <div className="flex flex-col sm:flex-row sm:justify-between sm:items-end gap-3">
+                  <div className="grid grid-cols-4 gap-2 sm:flex sm:gap-4">
+                    <div className="flex flex-col items-center p-2 sm:p-3 bg-emerald-500/10 rounded-xl border border-emerald-500/20"><span className="text-xl sm:text-2xl font-bold text-emerald-600">{moodStats.pos}</span><span className="text-[10px] uppercase font-bold text-emerald-600">Positive</span></div>
+                    <div className="flex flex-col items-center p-2 sm:p-3 bg-secondary rounded-xl border border-border"><span className="text-xl sm:text-2xl font-bold text-foreground">{moodStats.neu}</span><span className="text-[10px] uppercase font-bold text-muted-foreground">Neutral</span></div>
+                    <div className="flex flex-col items-center p-2 sm:p-3 bg-red-500/10 rounded-xl border border-red-500/20"><span className="text-xl sm:text-2xl font-bold text-red-600">{moodStats.neg}</span><span className="text-[10px] uppercase font-bold text-red-600">Negative</span></div>
+                    <div className="flex flex-col items-center p-2 sm:p-3 bg-brand/10 rounded-xl border border-brand/20 sm:ml-4"><span className="text-xl sm:text-2xl font-bold text-brand">{moodStats.avg}%</span><span className="text-[10px] uppercase font-bold text-brand whitespace-nowrap">Avg Score</span></div>
                   </div>
-                  <Button onClick={exportHistoryToCSV} variant="outline" className="text-xs h-9 font-semibold gap-2"><Download className="w-4 h-4"/> Export CSV</Button>
+                  <Button onClick={exportHistoryToCSV} variant="outline" className="text-xs h-9 font-semibold gap-2 w-full sm:w-auto"><Download className="w-4 h-4"/> Export CSV</Button>
                 </div>
 
                 {history.length > 1 && (
@@ -1141,7 +1170,7 @@ export const DashboardPage: React.FC = () => {
       <AnimatePresence>
       {showBreathingModal && (
         <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
-          <motion.div initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.9 }} className="bg-card border border-border rounded-3xl w-full max-w-md p-6 shadow-2xl flex flex-col items-center text-center space-y-6">
+          <motion.div initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.9 }} className="bg-card border border-border rounded-3xl w-full max-w-md max-h-[92vh] overflow-y-auto p-5 sm:p-6 shadow-2xl flex flex-col items-center text-center space-y-5 sm:space-y-6">
             <div className="w-full flex justify-between items-center border-b border-border pb-3">
               <div className="flex items-center space-x-2 text-brand"><Wind className="w-5 h-5" /><h3 className="font-bold text-base text-foreground">Guided Breathing</h3></div>
               <button onClick={() => { setBreathingActive(false); setShowBreathingModal(false); }} className="p-1 rounded-lg hover:bg-secondary text-muted-foreground"><X className="w-5 h-5" /></button>
@@ -1187,7 +1216,7 @@ export const DashboardPage: React.FC = () => {
       <AnimatePresence>
       {showHistoryModal && (
         <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
-          <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.95 }} className="bg-card border border-border rounded-2xl w-full max-w-2xl max-h-[80vh] flex flex-col shadow-2xl overflow-hidden p-6 space-y-4">
+          <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.95 }} className="bg-card border border-border rounded-2xl w-full max-w-2xl max-h-[85vh] flex flex-col shadow-2xl overflow-hidden p-4 sm:p-6 space-y-4">
             <div className="flex items-center justify-between border-b border-border pb-3">
               <div className="flex items-center space-x-2"><History className="w-5 h-5 text-brand" /><h3 className="font-bold text-base text-foreground">Sentiment & Emotional Log</h3></div>
               <button onClick={() => setShowHistoryModal(false)} className="p-1 rounded-lg hover:bg-secondary text-muted-foreground"><X className="w-5 h-5" /></button>
@@ -1197,17 +1226,17 @@ export const DashboardPage: React.FC = () => {
             ) : (
               <div className="flex-1 overflow-y-auto space-y-3 pr-1">
                 {history.map((entry) => (
-                  <div key={entry.id} className="p-3.5 bg-background border border-border rounded-xl flex items-center justify-between text-xs space-x-3 group transition-all hover:border-brand/50">
-                    <div className="flex-1">
-                      <div className="flex items-center space-x-2 mb-1">
+                  <div key={entry.id} className="p-3.5 bg-background border border-border rounded-xl flex flex-col sm:flex-row sm:items-center justify-between text-xs gap-3 group transition-all hover:border-brand/50">
+                    <div className="flex-1 min-w-0">
+                      <div className="flex flex-wrap items-center gap-2 mb-1">
                         <span className="font-mono font-bold text-brand">{entry.date} {entry.timestamp}</span>
                         <span className={`px-2 py-0.5 rounded text-[10px] font-mono font-bold border ${getLevelBadgeClass(entry.risk)}`}>{entry.risk} Risk</span>
                       </div>
-                      <p className="text-foreground/90 italic font-serif">"{entry.text}"</p>
+                      <p className="text-foreground/90 italic font-serif break-words">"{entry.text}"</p>
                     </div>
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center justify-between sm:justify-end gap-2">
                       <span className="px-3 py-1 rounded-lg bg-secondary text-foreground font-mono font-semibold">{entry.sentiment}</span>
-                      <button onClick={() => handleDeleteHistory(entry.id)} className="p-2 bg-red-500/10 text-red-500 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity hover:bg-red-500/20" title="Delete Entry"><Trash2 className="w-4 h-4"/></button>
+                      <button onClick={() => handleDeleteHistory(entry.id)} className="p-2 bg-red-500/10 text-red-500 rounded-lg opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity hover:bg-red-500/20" title="Delete Entry" aria-label="Delete entry"><Trash2 className="w-4 h-4"/></button>
                     </div>
                   </div>
                 ))}
@@ -1222,19 +1251,28 @@ export const DashboardPage: React.FC = () => {
       <AnimatePresence>
       {pdfModalOpen && pdfPreviewUrl && (
         <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
-          <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.95 }} className="bg-card border border-border rounded-2xl w-full max-w-5xl h-[88vh] flex flex-col shadow-2xl overflow-hidden">
-            <div className="p-4 border-b border-border flex items-center justify-between bg-card z-10">
+          <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.95 }} className="bg-card border border-border rounded-2xl w-full max-w-5xl sm:h-[88vh] flex flex-col shadow-2xl overflow-hidden">
+            <div className="p-4 border-b border-border flex items-center justify-between gap-3 bg-card z-10">
               <div className="flex items-center space-x-3">
                 <div className="w-8 h-8 rounded-lg bg-brand/10 text-brand flex items-center justify-center font-bold"><FileText className="w-4 h-4" /></div>
                 <div><h3 className="text-sm font-bold text-foreground">MindPulse Report</h3><p className="text-xs text-muted-foreground">Generated PDF Preview</p></div>
               </div>
-              <div className="flex items-center space-x-2">
-                <a href={pdfPreviewUrl} download="MindPulse_Analysis_Report.pdf" className="px-3 py-1.5 rounded-xl bg-brand text-primary-foreground text-xs font-semibold hover:bg-brand/90 transition-all flex items-center space-x-1.5 shadow-sm"><Download className="w-3.5 h-3.5" /><span>Download</span></a>
-                <a href={pdfPreviewUrl} target="_blank" rel="noopener noreferrer" className="px-3 py-1.5 rounded-xl bg-secondary text-foreground hover:bg-secondary/80 border border-border text-xs font-medium transition-all flex items-center space-x-1.5"><ExternalLink className="w-3.5 h-3.5" /><span>Open Tab</span></a>
-                <button onClick={() => setPdfModalOpen(false)} className="p-1.5 rounded-xl text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors"><X className="w-5 h-5" /></button>
+              <div className="flex items-center gap-2">
+                <a href={pdfPreviewUrl} download="MindPulse_Analysis_Report.pdf" className="hidden sm:flex px-3 py-1.5 rounded-xl bg-brand text-primary-foreground text-xs font-semibold hover:bg-brand/90 transition-all items-center space-x-1.5 shadow-sm"><Download className="w-3.5 h-3.5" /><span>Download</span></a>
+                <a href={pdfPreviewUrl} target="_blank" rel="noopener noreferrer" className="hidden sm:flex px-3 py-1.5 rounded-xl bg-secondary text-foreground hover:bg-secondary/80 border border-border text-xs font-medium transition-all items-center space-x-1.5"><ExternalLink className="w-3.5 h-3.5" /><span>Open Tab</span></a>
+                <button onClick={() => setPdfModalOpen(false)} aria-label="Close preview" className="p-1.5 rounded-xl text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors"><X className="w-5 h-5" /></button>
               </div>
             </div>
-            <div className="flex-1 bg-slate-900 relative">
+            <div className="sm:hidden p-6 flex flex-col items-center text-center gap-4">
+              <div className="w-14 h-14 rounded-2xl bg-brand/10 text-brand flex items-center justify-center"><FileText className="w-7 h-7" /></div>
+              <div>
+                <p className="text-sm font-semibold text-foreground">Your report is ready</p>
+                <p className="text-xs text-muted-foreground mt-1">Download it, or open it in your phone's PDF viewer.</p>
+              </div>
+              <a href={pdfPreviewUrl} download="MindPulse_Analysis_Report.pdf" className="w-full h-11 rounded-xl bg-brand text-primary-foreground text-sm font-semibold flex items-center justify-center gap-2 shadow-sm"><Download className="w-4 h-4" /><span>Download PDF</span></a>
+              <a href={pdfPreviewUrl} target="_blank" rel="noopener noreferrer" className="w-full h-11 rounded-xl bg-secondary text-foreground border border-border text-sm font-medium flex items-center justify-center gap-2"><ExternalLink className="w-4 h-4" /><span>Open PDF</span></a>
+            </div>
+            <div className="hidden sm:block flex-1 bg-slate-900 relative">
               <object data={pdfPreviewUrl} type="application/pdf" className="w-full h-full border-none">
                 <embed src={pdfPreviewUrl} type="application/pdf" className="w-full h-full border-none" />
                 <iframe src={pdfPreviewUrl} title="MindPulse PDF Report" className="w-full h-full border-none" />
@@ -1249,7 +1287,7 @@ export const DashboardPage: React.FC = () => {
       {!showBotModal && (
         <button
           onClick={() => setShowBotModal(true)}
-          className="fixed bottom-6 right-6 z-40 group flex items-center gap-3 p-1.5 pr-4 rounded-full bg-slate-900/95 hover:bg-slate-900 border border-cyan-500/50 shadow-2xl shadow-cyan-500/30 backdrop-blur-md transition-all duration-300 hover:scale-105 hover:border-cyan-400 active:scale-95 cursor-pointer text-left focus:outline-none focus:ring-2 focus:ring-cyan-400/50"
+          className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-40 group flex items-center gap-3 p-1.5 sm:pr-4 rounded-full bg-slate-900/95 hover:bg-slate-900 border border-cyan-500/50 shadow-2xl shadow-cyan-500/30 backdrop-blur-md transition-all duration-300 hover:scale-105 hover:border-cyan-400 active:scale-95 cursor-pointer text-left focus:outline-none focus:ring-2 focus:ring-cyan-400/50"
           title="Open MindPulse Clinical AI Companion"
           aria-label="Open MindPulse Clinical AI Companion"
         >
@@ -1261,7 +1299,7 @@ export const DashboardPage: React.FC = () => {
           </div>
 
           {/* Text Labels */}
-          <div className="flex flex-col">
+          <div className="hidden sm:flex flex-col">
             <div className="flex items-center gap-1.5">
               <span className="text-xs font-bold text-white tracking-wide">Coping AI Bot</span>
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />

@@ -152,3 +152,21 @@ html.lenis, html.lenis body {
     overflow-x: auto;
   }
 }
+
+/* ==========================================================================
+   Mobile safeguards
+   ========================================================================== */
+/* iOS Safari zooms the page when focusing a field under 16px; keep fields at 16px on phones */
+@media (max-width: 639px) {
+  input:not([type="checkbox"]):not([type="radio"]),
+  textarea,
+  select {
+    font-size: 16px !important;
+  }
+}
+
+/* Never let a stray wide element create sideways page scrolling */
+html,
+body {
+  overflow-x: clip;
+}

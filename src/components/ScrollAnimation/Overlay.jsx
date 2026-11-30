@@ -37,12 +37,12 @@ export const Overlay = ({ scrollProgress = 0, isLoading = false }) => {
   return (
     <div className="absolute inset-0 pointer-events-none z-20 flex flex-col justify-between overflow-hidden">
       {/* Top Navigation Bar (Always Interactive) */}
-      <header className="pointer-events-auto w-full px-6 py-5 flex items-center justify-between transition-all duration-300 bg-gradient-to-b from-black/80 via-black/40 to-transparent backdrop-blur-[2px]">
+      <header className="pointer-events-auto w-full px-4 sm:px-6 py-3 sm:py-5 flex items-center justify-between gap-3 transition-all duration-300 bg-gradient-to-b from-black/80 via-black/40 to-transparent backdrop-blur-[2px]">
         <div 
-          className="flex items-center space-x-3 cursor-pointer group"
+          className="flex items-center gap-2.5 sm:gap-3 cursor-pointer group min-w-0"
           onClick={() => navigate('/')}
         >
-          <div className="w-14 h-14 rounded-2xl bg-slate-950/90 border border-cyan-400/40 flex items-center justify-center overflow-hidden group-hover:scale-105 transition-transform shadow-[0_0_25px_rgba(6,182,212,0.45)]">
+          <div className="w-11 h-11 sm:w-14 sm:h-14 flex-shrink-0 rounded-2xl bg-slate-950/90 border border-cyan-400/40 flex items-center justify-center overflow-hidden group-hover:scale-105 transition-transform shadow-[0_0_25px_rgba(6,182,212,0.45)]">
             <img 
               src="/logo.png" 
               alt="MindPulse Logo" 
@@ -50,10 +50,10 @@ export const Overlay = ({ scrollProgress = 0, isLoading = false }) => {
             />
           </div>
           <div className="flex items-center">
-            <span className="font-extrabold text-2xl sm:text-3xl tracking-tight text-white drop-shadow-lg">
+            <span className="font-extrabold text-xl sm:text-3xl tracking-tight text-white drop-shadow-lg">
               MindPulse
             </span>
-            <span className="text-xs font-mono font-bold ml-3 px-2.5 py-0.5 rounded-full bg-cyan-500/20 border border-cyan-400/40 text-cyan-300 shadow-[0_0_10px_rgba(6,182,212,0.3)]">
+            <span className="hidden sm:inline-block whitespace-nowrap text-xs font-mono font-bold ml-3 px-2.5 py-0.5 rounded-full bg-cyan-500/20 border border-cyan-400/40 text-cyan-300 shadow-[0_0_10px_rgba(6,182,212,0.3)]">
               v2.4 AI
             </span>
           </div>
@@ -82,12 +82,12 @@ export const Overlay = ({ scrollProgress = 0, isLoading = false }) => {
         </nav>
 
         {/* Right Nav Actions (Auth & Guest State) */}
-        <div className="flex items-center space-x-2.5">
+        <div className="flex items-center gap-2 sm:gap-2.5 flex-shrink-0">
           {currentUser ? (
             <div className="flex items-center space-x-2">
               <button
                 onClick={() => navigate('/dashboard')}
-                className="flex items-center space-x-2 px-3.5 py-2 rounded-xl bg-slate-900/90 border border-cyan-500/40 text-white text-xs sm:text-sm font-semibold hover:border-cyan-400 transition-all cursor-pointer shadow-[0_0_20px_rgba(6,182,212,0.25)]"
+                className="flex items-center gap-2 px-3 sm:px-3.5 py-2 rounded-xl bg-slate-900/90 border border-cyan-500/40 text-white text-xs sm:text-sm font-semibold hover:border-cyan-400 transition-all cursor-pointer shadow-[0_0_20px_rgba(6,182,212,0.25)]"
               >
                 {currentUser.photoURL && !avatarError ? (
                   <img
@@ -102,7 +102,7 @@ export const Overlay = ({ scrollProgress = 0, isLoading = false }) => {
                     {getInitials(currentUser.displayName, currentUser.email)}
                   </div>
                 )}
-                <span className="max-w-[110px] truncate">
+                <span className="max-w-[90px] sm:max-w-[110px] truncate">
                   {currentUser.isGuest ? 'Guest User' : currentUser.displayName || currentUser.email?.split('@')[0]}
                 </span>
               </button>
@@ -127,13 +127,13 @@ export const Overlay = ({ scrollProgress = 0, isLoading = false }) => {
 
               <button
                 onClick={() => navigate('/signin')}
-                className="px-3.5 py-2 text-xs sm:text-sm font-medium text-white/80 hover:text-white hover:bg-white/10 rounded-xl transition-all cursor-pointer"
+                className="whitespace-nowrap px-3 sm:px-3.5 py-2 text-sm font-medium text-white/80 hover:text-white hover:bg-white/10 rounded-xl transition-all cursor-pointer"
               >
                 Sign In
               </button>
               <button
                 onClick={() => navigate('/signup')}
-                className="px-3.5 py-2 text-xs sm:text-sm font-semibold bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white rounded-xl shadow-[0_0_20px_rgba(6,182,212,0.35)] hover:shadow-[0_0_25px_rgba(6,182,212,0.5)] transition-all active:scale-95 cursor-pointer"
+                className="whitespace-nowrap px-3.5 py-2 text-sm font-semibold bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white rounded-xl shadow-[0_0_20px_rgba(6,182,212,0.35)] hover:shadow-[0_0_25px_rgba(6,182,212,0.5)] transition-all active:scale-95 cursor-pointer"
               >
                 Sign Up
               </button>
@@ -143,7 +143,7 @@ export const Overlay = ({ scrollProgress = 0, isLoading = false }) => {
       </header>
 
       {/* Middle Space (Unobstructed Canvas View, then Hero Content fades in) */}
-      <div className="flex-1 flex items-center justify-center p-6">
+      <div className="flex-1 flex items-center justify-center p-4 sm:p-6">
         <div 
           className="w-full max-w-4xl transition-opacity duration-[50ms]"
           style={{ 
@@ -152,16 +152,17 @@ export const Overlay = ({ scrollProgress = 0, isLoading = false }) => {
             pointerEvents: heroOpacity > 0.5 ? 'auto' : 'none'
           }}
         >
-          <div className="relative p-8 sm:p-14 text-center">
+          <div className="relative px-4 py-6 sm:p-14 text-center rounded-3xl bg-black/50 sm:bg-transparent backdrop-blur-[3px] sm:backdrop-blur-none">
             <div className="relative z-10 flex flex-col items-center max-w-3xl mx-auto">
               {/* Clinical Engine Badge */}
-              <div className="inline-flex items-center space-x-2 px-4 py-1.5 rounded-full bg-cyan-950/80 border border-cyan-400/40 text-cyan-300 text-xs font-mono mb-6 backdrop-blur-md shadow-[0_0_20px_rgba(6,182,212,0.2)]">
+              <div className="inline-flex items-center gap-2 px-3 sm:px-4 py-1.5 rounded-full bg-cyan-950/80 border border-cyan-400/40 text-cyan-300 text-[10px] sm:text-xs font-mono mb-5 sm:mb-6 backdrop-blur-md shadow-[0_0_20px_rgba(6,182,212,0.2)]">
                 <Activity className="w-4 h-4 text-cyan-400 animate-pulse" />
-                <span>HYBRID RoBERTa + NRC LEXICON PSYCHOLOGICAL ENGINE</span>
+                <span className="sm:hidden">HYBRID RoBERTa + NRC ENGINE</span>
+                <span className="hidden sm:inline">HYBRID RoBERTa + NRC LEXICON PSYCHOLOGICAL ENGINE</span>
               </div>
 
               {/* Grand Hero Title */}
-              <h1 className="text-4xl sm:text-5xl md:text-6xl font-extrabold text-white tracking-tight leading-[1.1] mb-5">
+              <h1 className="text-[2.1rem] sm:text-5xl md:text-6xl font-extrabold text-white tracking-tight leading-[1.1] mb-4 sm:mb-5">
                 Decoding Human <br className="hidden sm:inline" />
                 <span className="bg-gradient-to-r from-cyan-400 via-teal-300 to-blue-500 bg-clip-text text-transparent">
                   Emotional Discourse
@@ -169,16 +170,16 @@ export const Overlay = ({ scrollProgress = 0, isLoading = false }) => {
               </h1>
 
               {/* Subtitle */}
-              <p className="text-slate-300 text-base sm:text-lg leading-relaxed mb-8 max-w-2xl font-normal">
+              <p className="text-slate-200 sm:text-slate-300 text-[15px] sm:text-lg leading-relaxed mb-6 sm:mb-8 max-w-2xl font-normal">
                 Real-time mental health sentiment analysis, multi-dimensional psychological indicators, and context-aware sarcasm detection powered by transformer deep learning.
               </p>
 
               {/* Dual Aligned Action Buttons */}
-              <div className="flex flex-wrap items-center justify-center gap-4 mb-8">
+              <div className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center justify-center gap-3 sm:gap-4 w-full sm:w-auto sm:mb-8">
                 {/* Button 1: Launch Dashboard */}
                 <button
                   onClick={() => navigate('/dashboard')}
-                  className="px-8 py-4 rounded-2xl bg-gradient-to-r from-cyan-500 via-teal-400 to-blue-600 hover:from-cyan-400 hover:via-teal-300 hover:to-blue-500 text-slate-950 font-extrabold text-base sm:text-lg shadow-[0_0_40px_rgba(6,182,212,0.6)] hover:shadow-[0_0_55px_rgba(6,182,212,0.85)] transition-all flex items-center space-x-3 active:scale-95 cursor-pointer group"
+                  className="justify-center px-6 sm:px-8 py-3.5 sm:py-4 rounded-2xl bg-gradient-to-r from-cyan-500 via-teal-400 to-blue-600 hover:from-cyan-400 hover:via-teal-300 hover:to-blue-500 text-slate-950 font-extrabold text-base sm:text-lg shadow-[0_0_40px_rgba(6,182,212,0.6)] hover:shadow-[0_0_55px_rgba(6,182,212,0.85)] transition-all flex items-center space-x-3 active:scale-95 cursor-pointer group"
                 >
                   <span>Launch Dashboard</span>
                   <ArrowRight className="w-5 h-5 text-slate-950 stroke-[2.5] group-hover:translate-x-1 transition-transform" />
@@ -189,7 +190,7 @@ export const Overlay = ({ scrollProgress = 0, isLoading = false }) => {
                   href="https://twitter.com"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="px-8 py-4 rounded-2xl bg-slate-900/90 hover:bg-slate-850 border border-cyan-500/40 hover:border-cyan-400 text-white font-bold text-base sm:text-lg shadow-[0_0_25px_rgba(6,182,212,0.25)] hover:shadow-[0_0_35px_rgba(6,182,212,0.4)] transition-all flex items-center space-x-3 active:scale-95 cursor-pointer group"
+                  className="justify-center px-6 sm:px-8 py-3.5 sm:py-4 rounded-2xl bg-slate-900/90 hover:bg-slate-850 border border-cyan-500/40 hover:border-cyan-400 text-white font-bold text-base sm:text-lg shadow-[0_0_25px_rgba(6,182,212,0.25)] hover:shadow-[0_0_35px_rgba(6,182,212,0.4)] transition-all flex items-center space-x-3 active:scale-95 cursor-pointer group"
                 >
                   <MessageSquare className="w-5 h-5 text-cyan-400 group-hover:scale-110 transition-transform" />
                   <span>Explore Tweets</span>

@@ -146,52 +146,54 @@ export const TweetsPage: React.FC = () => {
   return (
     <div className="min-h-screen bg-slate-950 text-white flex flex-col font-sans selection:bg-cyan-500 selection:text-slate-950">
       {/* Top Header Navigation */}
-      <header className="sticky top-0 z-40 h-16 bg-slate-950/90 backdrop-blur-md border-b border-slate-800/80 px-6 flex items-center justify-between">
-        <div className="flex items-center space-x-4">
+      <header className="sticky top-0 z-40 h-16 bg-slate-950/90 backdrop-blur-md border-b border-slate-800/80 px-4 sm:px-6 flex items-center justify-between gap-3">
+        <div className="flex items-center gap-2 sm:gap-4 min-w-0">
           <button
             onClick={() => navigate('/')}
+            aria-label="Back to home"
             className="p-2 rounded-xl bg-slate-900 border border-slate-800 text-slate-400 hover:text-white hover:border-slate-700 transition-all flex items-center space-x-1.5 text-xs font-mono"
           >
             <ArrowLeft className="w-4 h-4" />
             <span className="hidden sm:inline">Home</span>
           </button>
 
-          <div className="flex items-center space-x-3 cursor-pointer" onClick={() => navigate('/')}>
-            <div className="w-9 h-9 rounded-xl bg-slate-950 border border-cyan-500/40 flex items-center justify-center p-1 shadow-[0_0_15px_rgba(6,182,212,0.3)]">
+          <div className="flex items-center gap-2 sm:gap-3 cursor-pointer min-w-0" onClick={() => navigate('/')}>
+            <div className="w-9 h-9 flex-shrink-0 rounded-xl bg-slate-950 border border-cyan-500/40 flex items-center justify-center p-1 shadow-[0_0_15px_rgba(6,182,212,0.3)]">
               <img src="/logo.png" alt="MindPulse" className="w-full h-full object-contain" />
             </div>
             <div>
               <span className="font-extrabold text-lg tracking-tight text-white">MindPulse</span>
-              <span className="text-[10px] font-mono ml-2 px-2 py-0.5 rounded-full bg-cyan-500/10 border border-cyan-500/30 text-cyan-300">
+              <span className="hidden sm:inline-block whitespace-nowrap text-[10px] font-mono ml-2 px-2 py-0.5 rounded-full bg-cyan-500/10 border border-cyan-500/30 text-cyan-300">
                 Social Feed Lab
               </span>
             </div>
           </div>
         </div>
 
-        <div className="flex items-center space-x-3">
+        <div className="flex items-center flex-shrink-0">
           <button
             onClick={() => navigate('/dashboard')}
-            className="px-4 py-2 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-slate-950 font-bold text-xs sm:text-sm shadow-[0_0_20px_rgba(6,182,212,0.4)] transition-all flex items-center space-x-2 cursor-pointer"
+            className="whitespace-nowrap px-3 sm:px-4 py-2 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-slate-950 font-bold text-xs sm:text-sm shadow-[0_0_20px_rgba(6,182,212,0.4)] transition-all flex items-center space-x-2 cursor-pointer"
           >
-            <span>Full Dashboard</span>
+            <span className="sm:hidden">Dashboard</span>
+            <span className="hidden sm:inline">Full Dashboard</span>
             <ArrowRight className="w-4 h-4" />
           </button>
         </div>
       </header>
 
       {/* Main Content Area */}
-      <main className="flex-1 max-w-4xl w-full mx-auto px-4 py-8 space-y-6">
+      <main className="flex-1 max-w-4xl w-full mx-auto px-4 py-6 sm:py-8 space-y-5 sm:space-y-6">
         {/* Info Banner for Chrome Extension Testing */}
-        <div className="p-5 rounded-3xl bg-gradient-to-r from-slate-900 via-cyan-950/40 to-slate-900 border border-cyan-500/30 shadow-[0_10px_30px_rgba(0,0,0,0.5)] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div className="p-4 sm:p-5 rounded-3xl bg-gradient-to-r from-slate-900 via-cyan-950/40 to-slate-900 border border-cyan-500/30 shadow-[0_10px_30px_rgba(0,0,0,0.5)] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div className="flex items-start space-x-3.5">
             <div className="w-10 h-10 rounded-2xl bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-center text-cyan-400 flex-shrink-0 mt-0.5">
               <Sparkles className="w-5 h-5" />
             </div>
             <div>
-              <h2 className="text-base font-bold text-white flex items-center space-x-2">
+              <h2 className="text-base font-bold text-white flex flex-wrap items-center gap-2">
                 <span>Twitter / X Social Sentiment Lab</span>
-                <span className="px-2 py-0.5 text-[10px] font-mono bg-cyan-500/20 text-cyan-300 rounded-full border border-cyan-500/30">Live Extension Ready</span>
+                <span className="whitespace-nowrap px-2 py-0.5 text-[10px] font-mono bg-cyan-500/20 text-cyan-300 rounded-full border border-cyan-500/30">Live Extension Ready</span>
               </h2>
               <p className="text-xs text-slate-300 mt-1 leading-relaxed">
                 Test the MindPulse model on diverse social media scenarios. Click <strong>"Analyze with MindPulse"</strong> on any tweet below to trigger real-time RoBERTa + NRC emotion diagnosis.
@@ -201,10 +203,10 @@ export const TweetsPage: React.FC = () => {
         </div>
 
         {/* Category Filter Tabs */}
-        <div className="flex items-center space-x-2 overflow-x-auto pb-2 text-xs font-mono">
+        <div className="flex items-center gap-2 overflow-x-auto pb-2 -mx-4 px-4 sm:mx-0 sm:px-0 text-xs font-mono [scrollbar-width:none]">
           <button
             onClick={() => setActiveTab('all')}
-            className={`px-3.5 py-1.5 rounded-xl border transition-all cursor-pointer ${
+            className={`shrink-0 whitespace-nowrap px-3.5 py-1.5 rounded-xl border transition-all cursor-pointer ${
               activeTab === 'all'
                 ? 'bg-cyan-500 text-slate-950 font-bold border-cyan-400 shadow-[0_0_15px_rgba(6,182,212,0.4)]'
                 : 'bg-slate-900 border-slate-800 text-slate-400 hover:text-white'
@@ -214,7 +216,7 @@ export const TweetsPage: React.FC = () => {
           </button>
           <button
             onClick={() => setActiveTab('depression')}
-            className={`px-3.5 py-1.5 rounded-xl border transition-all cursor-pointer ${
+            className={`shrink-0 whitespace-nowrap px-3.5 py-1.5 rounded-xl border transition-all cursor-pointer ${
               activeTab === 'depression'
                 ? 'bg-cyan-500 text-slate-950 font-bold border-cyan-400 shadow-[0_0_15px_rgba(6,182,212,0.4)]'
                 : 'bg-slate-900 border-slate-800 text-slate-400 hover:text-white'
@@ -224,7 +226,7 @@ export const TweetsPage: React.FC = () => {
           </button>
           <button
             onClick={() => setActiveTab('sarcasm')}
-            className={`px-3.5 py-1.5 rounded-xl border transition-all cursor-pointer ${
+            className={`shrink-0 whitespace-nowrap px-3.5 py-1.5 rounded-xl border transition-all cursor-pointer ${
               activeTab === 'sarcasm'
                 ? 'bg-cyan-500 text-slate-950 font-bold border-cyan-400 shadow-[0_0_15px_rgba(6,182,212,0.4)]'
                 : 'bg-slate-900 border-slate-800 text-slate-400 hover:text-white'
@@ -234,7 +236,7 @@ export const TweetsPage: React.FC = () => {
           </button>
           <button
             onClick={() => setActiveTab('roman-urdu')}
-            className={`px-3.5 py-1.5 rounded-xl border transition-all cursor-pointer ${
+            className={`shrink-0 whitespace-nowrap px-3.5 py-1.5 rounded-xl border transition-all cursor-pointer ${
               activeTab === 'roman-urdu'
                 ? 'bg-cyan-500 text-slate-950 font-bold border-cyan-400 shadow-[0_0_15px_rgba(6,182,212,0.4)]'
                 : 'bg-slate-900 border-slate-800 text-slate-400 hover:text-white'
@@ -254,19 +256,19 @@ export const TweetsPage: React.FC = () => {
               <article
                 key={tweet.id}
                 data-testid="tweet"
-                className="p-6 rounded-3xl bg-slate-900/80 border border-slate-800/80 hover:border-slate-700 backdrop-blur-xl transition-all shadow-lg"
+                className="p-4 sm:p-6 rounded-3xl bg-slate-900/80 border border-slate-800/80 hover:border-slate-700 backdrop-blur-xl transition-all shadow-lg"
               >
                 {/* Author Info & Tag */}
-                <div className="flex items-start justify-between mb-3">
-                  <div className="flex items-center space-x-3">
+                <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2 mb-3">
+                  <div className="flex items-center gap-3 min-w-0">
                     <div
-                      className={`w-10 h-10 rounded-full ${tweet.avatarBg} flex items-center justify-center font-bold text-sm text-white shadow-md`}
+                      className={`w-10 h-10 flex-shrink-0 rounded-full ${tweet.avatarBg} flex items-center justify-center font-bold text-sm text-white shadow-md`}
                     >
                       {tweet.avatarText}
                     </div>
-                    <div>
-                      <div className="flex items-center space-x-1.5">
-                        <span className="font-bold text-sm text-white">{tweet.authorName}</span>
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-x-1.5">
+                        <span className="font-bold text-sm text-white whitespace-nowrap">{tweet.authorName}</span>
                         <span className="text-xs text-slate-400">{tweet.authorHandle}</span>
                         <span className="text-xs text-slate-500">·</span>
                         <span className="text-xs text-slate-500">{tweet.timeAgo}</span>
@@ -274,7 +276,7 @@ export const TweetsPage: React.FC = () => {
                     </div>
                   </div>
 
-                  <span className={`px-2.5 py-1 rounded-full text-[11px] font-mono border ${tweet.tagColor}`}>
+                  <span className={`self-start whitespace-nowrap px-2.5 py-1 rounded-full text-[11px] font-mono border ${tweet.tagColor}`}>
                     {tweet.categoryTag}
                   </span>
                 </div>

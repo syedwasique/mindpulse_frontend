@@ -380,10 +380,12 @@ The AI companion is now calibrated to this diagnostic report. Ask me any questio
   return (
     <div
       id={id}
-      className={`flex flex-col bg-slate-900 border border-cyan-500/30 rounded-2xl shadow-2xl backdrop-blur-xl transition-all duration-300 overflow-hidden ${isFloating
-          ? `w-[92vw] sm:w-[460px] fixed bottom-6 right-4 sm:right-6 z-50 ring-1 ring-cyan-500/30 ${isExpanded ? 'h-[580px] max-h-[85vh]' : 'h-auto'
+      className={`flex flex-col bg-slate-900 border border-cyan-500/30 shadow-2xl backdrop-blur-xl transition-all duration-300 overflow-hidden ${isFloating
+          ? `fixed z-50 w-full sm:w-[460px] sm:right-6 sm:bottom-6 sm:rounded-2xl ring-1 ring-cyan-500/30 ${isExpanded
+            ? 'inset-0 h-[100dvh] rounded-none sm:inset-auto sm:h-[580px] sm:max-h-[85vh]'
+            : 'inset-x-0 bottom-0 h-auto rounded-t-2xl sm:inset-x-auto'
           }`
-          : 'w-full shadow-lg'
+          : 'w-full shadow-lg rounded-2xl'
         } ${className || ''}`}
     >
       {/* ── Top Header Bar ────────────────────────────────────────────── */}
@@ -416,10 +418,11 @@ The AI companion is now calibrated to this diagnostic report. Ask me any questio
           <button
             onClick={() => setShowAttachModal(true)}
             title="Paste or Attach MindPulse PDF Report"
-            className="flex items-center gap-1 px-2.5 py-1 text-xs font-semibold rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-500/40 transition-all shadow-sm active:scale-95"
+            aria-label="Paste or attach MindPulse PDF report"
+            className="flex items-center gap-1 px-2 sm:px-2.5 py-1.5 sm:py-1 text-xs font-semibold rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-500/40 transition-all shadow-sm active:scale-95"
           >
             <ClipboardPaste className="w-3.5 h-3.5" />
-            <span>{attachedReport ? 'Report Attached' : 'Paste Report'}</span>
+            <span className="hidden sm:inline">{attachedReport ? 'Report Attached' : 'Paste Report'}</span>
           </button>
           <button
             onClick={clearChat}
