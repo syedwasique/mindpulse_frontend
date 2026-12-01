@@ -37,14 +37,35 @@ export function useAuth() {
   return context;
 }
 
-export function AuthProvider({ children }: { children: React.ReactNode }) {
-  const [currentUser, setCurrentUser] = useState<AppUser | null>(() => {
-    try {
-      const saved = localStorage.getItem('mindpulse_guest');
-      if (saved) return JSON.parse(saved);
-    } catch { }
+/** Each guest gets a private, random id (e.g. "guest_3f2a…") so guests never see each other's history. */
+function newGuestUid(): string {
+  try {
+    if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+      return `guest_${crypto.randomUUID()}`;
+    }
+  } catch { }
+  return `guest_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 12)}`;
+}
+
+/** Read the saved guest; older builds stored the shared uid "guest" — give it a private one. */
+function loadSavedGuest(): AppUser | null {
+  try {
+    const saved = localStorage.getItem('mindpulse_guest');
+    if (!saved) return null;
+    const guest = JSON.parse(saved) as AppUser;
+    if (!guest.uid || guest.uid === 'guest') {
+      const migrated = { ...guest, uid: newGuestUid() } as AppUser;
+      localStorage.setItem('mindpulse_guest', JSON.stringify(migrated));
+      return migrated;
+    }
+    return guest;
+  } catch {
     return null;
-  });
+  }
+}
+
+export function AuthProvider({ children }: { children: React.ReactNode }) {
+  const [currentUser, setCurrentUser] = useState<AppUser | null>(() => loadSavedGuest());
   const [loading, setLoading] = useState(true);
 
   const syncUserToDatabase = async (user: AppUser) => {
@@ -84,9 +105,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       // If there's an existing guest session, keep it unless a real user logs in
       if (!user) {
         try {
-          const saved = localStorage.getItem('mindpulse_guest');
-          if (saved) {
-            const parsedGuest = JSON.parse(saved) as AppUser;
+          const parsedGuest = loadSavedGuest();
+          if (parsedGuest) {
             setCurrentUser(parsedGuest);
             await syncUserToDatabase(parsedGuest);
             setLoading(false);
@@ -135,7 +155,7 @@ const resetPassword = (email: string) => {
 const continueAsGuest = () => {
     const guestUser = {
       isGuest: true,
-      uid: 'guest',
+      uid: newGuestUid(),
       email: 'guest@mindpulse.local',
       displayName: 'Guest User',
 } as AppUser;

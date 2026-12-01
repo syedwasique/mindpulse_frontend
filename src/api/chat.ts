@@ -195,13 +195,41 @@ export const getUserStats = async (uid: string): Promise<UserStatsResponse> => {
   return parseJsonOrThrow<UserStatsResponse>(res);
 };
 
-export const getUserHistory = async (uid: string): Promise<{ history: any[] }> => {
-  const res = await chatFetch(`/chat/user/${encodeURIComponent(uid)}/history`);
-  return parseJsonOrThrow<{ history: any[] }>(res);
+/** One saved dashboard analysis (a row of the analysis_history table). */
+export interface AnalysisHistoryItem {
+  id: string;
+  user_uid: string;
+  input_text: string;
+  predicted_label: string;
+  confidence: number;
+  sentiment: string | null;
+  risk_level: string | null;
+  is_sarcastic: boolean;
+  depression_level: string | null;
+  anxiety_level: string | null;
+  stress_level: string | null;
+  all_scores: Record<string, number> | null;
+  created_at: string;
+}
+
+export const getUserHistory = async (uid: string, limit = 50): Promise<{ history: AnalysisHistoryItem[] }> => {
+  const res = await chatFetch(`/chat/user/${encodeURIComponent(uid)}/history?limit=${limit}`);
+  return parseJsonOrThrow<{ history: AnalysisHistoryItem[] }>(res);
 };
 
-export const deleteSession = async (sessionId: string): Promise<{ status: string }> => {
-  const res = await chatFetch(`/chat/session/${sessionId}`, { method: 'DELETE' });
+export const deleteHistoryEntry = async (uid: string, entryId: string): Promise<{ status: string }> => {
+  const res = await chatFetch(
+    `/chat/user/${encodeURIComponent(uid)}/history/${encodeURIComponent(entryId)}`,
+    { method: 'DELETE' },
+  );
+  return parseJsonOrThrow<{ status: string }>(res);
+};
+
+export const deleteSession = async (sessionId: string, uid: string): Promise<{ status: string }> => {
+  const res = await chatFetch(
+    `/chat/session/${encodeURIComponent(sessionId)}?user_uid=${encodeURIComponent(uid)}`,
+    { method: 'DELETE' },
+  );
   return parseJsonOrThrow<{ status: string }>(res);
 };
 

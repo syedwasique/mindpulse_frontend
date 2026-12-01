@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   ArrowLeft,
@@ -64,6 +64,19 @@ export const ChatScreeningPage: React.FC = () => {
   useEffect(() => {
     void loadPastSessions();
   }, [loadPastSessions]);
+
+  // Opened from the dashboard's history ("View report"): show that session's report.
+  const location = useLocation();
+  const openSessionId = (location.state as { openSessionId?: string } | null)?.openSessionId;
+  useEffect(() => {
+    if (!openSessionId || loadingSessions) return;
+    const target = pastSessions.find((s) => s.session_id === openSessionId);
+    if (target?.report_json) {
+      setReport(target.report_json);
+      setStage('report');
+    }
+    navigate(location.pathname, { replace: true, state: null });
+  }, [openSessionId, loadingSessions, pastSessions, navigate, location.pathname]);
 
   const formatTime = () =>
     new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
@@ -152,7 +165,7 @@ export const ChatScreeningPage: React.FC = () => {
 
   const handleDeletePastSession = async (targetSessionId: string) => {
     try {
-      await deleteSession(targetSessionId);
+      await deleteSession(targetSessionId, uid);
       setPastSessions((prev) => prev.filter((s) => s.session_id !== targetSessionId));
       if (report?.session_id === targetSessionId) {
         handleResetToConsent();

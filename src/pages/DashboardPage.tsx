@@ -60,7 +60,14 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { analyzeText, fetchPdfReportBlob, type AnalysisResponse, type KeywordFlags } from '../api/analyze';
-import { getUserStats } from '../api/chat';
+import {
+  getUserStats,
+  getUserHistory,
+  getUserSessions,
+  deleteHistoryEntry,
+  type AnalysisHistoryItem,
+  type UserSessionItem,
+} from '../api/chat';
 import { Button } from '@/components/ui/button';
 import { CopingChatBot } from '../components/CopingChatBot';
 import SubEmotionBreakdown from '../components/SubEmotionBreakdown';
@@ -186,10 +193,29 @@ interface HistoryEntry {
   id: string;
   timestamp: string;
   date: string;
-  text: string;
+  text: string;      // short preview
+  fullText: string;  // what the user actually typed
+  label: string;     // predicted emotion class
   sentiment: string;
   risk: string;
   score: number;
+}
+
+/** Convert a saved analysis_history row into the dashboard's log entry. */
+function toHistoryEntry(row: AnalysisHistoryItem): HistoryEntry {
+  const when = new Date(row.created_at);
+  const text = row.input_text || '';
+  return {
+    id: row.id,
+    timestamp: when.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+    date: when.toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' }),
+    text: text.length > 120 ? `${text.slice(0, 120)}...` : text,
+    fullText: text,
+    label: row.predicted_label || '',
+    sentiment: row.sentiment || 'Neutral',
+    risk: row.risk_level || 'None',
+    score: Math.round((row.confidence || 0) * 100),
+  };
 }
 
 export const DashboardPage: React.FC = () => {
@@ -233,21 +259,62 @@ export const DashboardPage: React.FC = () => {
       .catch(() => {});
   }, [currentUser?.uid]);
 
-  // Load history from localStorage
-  useEffect(() => {
-    try {
-      const saved = localStorage.getItem('mindpulse_history');
-      if (saved) {
-        setHistory(JSON.parse(saved));
-      }
-    } catch { /* ignore */ }
-  }, []);
+  // ── Personal history, stored per account in the database ──────────────────
+  const historyUid = currentUser?.uid || '';
+  const [historyTab, setHistoryTab] = useState<'analyses' | 'sessions'>('analyses');
+  const [historyLoading, setHistoryLoading] = useState<boolean>(false);
+  const [historyError, setHistoryError] = useState<string | null>(null);
+  const [pastSessions, setPastSessions] = useState<UserSessionItem[]>([]);
 
-  // Delete History Entry
-  const handleDeleteHistory = (id: string) => {
-    const newHistory = history.filter((entry) => entry.id !== id);
-    setHistory(newHistory);
-    localStorage.setItem('mindpulse_history', JSON.stringify(newHistory));
+  const loadHistory = async () => {
+    if (!historyUid) { setHistory([]); return; }
+    setHistoryLoading(true);
+    setHistoryError(null);
+    try {
+      const res = await getUserHistory(historyUid, 50);
+      setHistory((res.history || []).map(toHistoryEntry));
+    } catch (err: any) {
+      setHistoryError(err?.message || 'Could not load your history.');
+    } finally {
+      setHistoryLoading(false);
+    }
+  };
+
+  const loadPastSessions = async () => {
+    if (!historyUid) { setPastSessions([]); return; }
+    try {
+      const res = await getUserSessions(historyUid);
+      setPastSessions(res.sessions || []);
+    } catch {
+      setPastSessions([]);
+    }
+  };
+
+  useEffect(() => {
+    // The old browser-only log mixed different accounts on one computer; retire it.
+    try { localStorage.removeItem('mindpulse_history'); } catch { /* ignore */ }
+    void loadHistory();
+    void loadPastSessions();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [historyUid]);
+
+  // Delete one saved analysis (server checks it belongs to this user)
+  const handleDeleteHistory = async (id: string) => {
+    const previous = history;
+    setHistory(previous.filter((entry) => entry.id !== id));
+    try {
+      await deleteHistoryEntry(historyUid, id);
+    } catch (err: any) {
+      setHistory(previous);
+      setHistoryError(err?.message || 'Could not delete this entry.');
+    }
+  };
+
+  // Re-open a past analysis: run it again without saving a duplicate entry
+  const handleOpenHistory = (entry: HistoryEntry) => {
+    setShowHistoryModal(false);
+    setInputText(entry.fullText);
+    void handleAnalyze(entry.fullText, { save: false });
   };
 
   // CSV Export
@@ -357,9 +424,10 @@ export const DashboardPage: React.FC = () => {
     }
   };
 
-  const handleAnalyze = async (overrideText?: string) => {
+  const handleAnalyze = async (overrideText?: string, opts: { save?: boolean } = {}) => {
     const textToSubmit = overrideText !== undefined ? overrideText : inputText;
     if (!textToSubmit.trim()) return;
+    const save = opts.save !== false;
 
     setLoading(true);
     setError(null);
@@ -367,26 +435,12 @@ export const DashboardPage: React.FC = () => {
     setActiveTab('');
 
     try {
-      const data = await analyzeText(textToSubmit, currentUser?.uid);
+      const data = await analyzeText(textToSubmit, currentUser?.uid, { saveHistory: save });
       setResult(data);
-      setUserStats((prev) => ({ ...prev, total_analyses: prev.total_analyses + 1 }));
-
-      const now = new Date();
-      const newEntry: HistoryEntry = {
-        id: Math.random().toString(36).substr(2, 9),
-        timestamp: now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-        date: now.toLocaleDateString([], { month: 'short', day: 'numeric' }),
-        text: textToSubmit.length > 50 ? textToSubmit.slice(0, 50) + '...' : textToSubmit,
-        sentiment: data.sentiment,
-        risk: data.risk_level,
-        score: Math.round(data.sentiment_score * 100),
-      };
-
-      const updatedHistory = [newEntry, ...history.slice(0, 19)];
-      setHistory(updatedHistory);
-      try {
-        localStorage.setItem('mindpulse_history', JSON.stringify(updatedHistory));
-      } catch { /* ignore */ }
+      if (save) {
+        setUserStats((prev) => ({ ...prev, total_analyses: prev.total_analyses + 1 }));
+        void loadHistory(); // the backend saved it; refresh the log from the database
+      }
     } catch (err: any) {
       setError(err.message || 'Failed to communicate with Flask ML backend.');
     } finally {
@@ -611,8 +665,9 @@ export const DashboardPage: React.FC = () => {
     { key: 'breathing', label: 'Guided Breathing', short: 'Breathe', icon: Wind,
       tone: 'bg-brand/10 hover:bg-brand/20 border-brand/30 text-brand shadow-sm',
       onClick: () => { setBreathingActive(false); setCycleCount(0); setShowBreathingModal(true); } },
-    { key: 'log', label: `Log (${history.length})`, short: `Log (${history.length})`, icon: History, iconTone: 'text-brand',
-      tone: 'bg-secondary hover:bg-secondary/80 border-border text-foreground', onClick: () => setShowHistoryModal(true) },
+    { key: 'log', label: `History (${history.length + pastSessions.length})`, short: `History`, icon: History, iconTone: 'text-brand',
+      tone: 'bg-secondary hover:bg-secondary/80 border-border text-foreground',
+      onClick: () => { setShowHistoryModal(true); void loadHistory(); void loadPastSessions(); } },
     { key: 'screening', label: 'Chat Screening', short: 'Screening', icon: MessageCircleHeart,
       tone: 'bg-emerald-500/10 hover:bg-emerald-500/20 border-emerald-500/30 text-emerald-700 shadow-sm', onClick: () => navigate('/screening') },
     { key: 'tweets', label: 'Explore Tweets', short: 'Tweets', icon: MessageSquare,
@@ -1218,28 +1273,91 @@ export const DashboardPage: React.FC = () => {
         <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
           <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.95 }} className="bg-card border border-border rounded-2xl w-full max-w-2xl max-h-[85vh] flex flex-col shadow-2xl overflow-hidden p-4 sm:p-6 space-y-4">
             <div className="flex items-center justify-between border-b border-border pb-3">
-              <div className="flex items-center space-x-2"><History className="w-5 h-5 text-brand" /><h3 className="font-bold text-base text-foreground">Sentiment & Emotional Log</h3></div>
-              <button onClick={() => setShowHistoryModal(false)} className="p-1 rounded-lg hover:bg-secondary text-muted-foreground"><X className="w-5 h-5" /></button>
+              <div className="flex items-center space-x-2"><History className="w-5 h-5 text-brand" /><h3 className="font-bold text-base text-foreground">My History</h3></div>
+              <button onClick={() => setShowHistoryModal(false)} className="p-1 rounded-lg hover:bg-secondary text-muted-foreground" aria-label="Close history"><X className="w-5 h-5" /></button>
             </div>
-            {history.length === 0 ? (
-              <div className="p-8 text-center text-muted-foreground text-xs font-mono">No past records saved.</div>
+
+            <div className="flex gap-2" role="tablist" aria-label="History type">
+              {([
+                ['analyses', `Text analyses (${history.length})`],
+                ['sessions', `Screening sessions (${pastSessions.length})`],
+              ] as const).map(([key, label]) => (
+                <button
+                  key={key}
+                  role="tab"
+                  aria-selected={historyTab === key}
+                  onClick={() => setHistoryTab(key)}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors ${historyTab === key ? 'bg-brand/10 text-brand border-brand/40' : 'bg-secondary text-muted-foreground border-border hover:text-foreground'}`}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+
+            {historyError && (
+              <div className="px-3 py-2 rounded-lg bg-red-500/10 border border-red-200 text-red-600 text-xs">{historyError}</div>
+            )}
+
+            {historyTab === 'analyses' ? (
+              historyLoading && history.length === 0 ? (
+                <div className="p-8 text-center text-muted-foreground text-xs font-mono">Loading your history...</div>
+              ) : history.length === 0 ? (
+                <div className="p-8 text-center text-muted-foreground text-xs">
+                  No analyses yet. Every text you analyse on this dashboard is saved here, so you can come back to it later.
+                </div>
+              ) : (
+                <div className="flex-1 overflow-y-auto space-y-3 pr-1">
+                  {history.map((entry) => (
+                    <div key={entry.id} className="p-3.5 bg-background border border-border rounded-xl flex flex-col sm:flex-row sm:items-center justify-between text-xs gap-3 transition-all hover:border-brand/50">
+                      <div className="flex-1 min-w-0">
+                        <div className="flex flex-wrap items-center gap-2 mb-1">
+                          <span className="font-mono font-bold text-brand">{entry.date} · {entry.timestamp}</span>
+                          {entry.label && <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold border border-border bg-secondary">{formatPredictedClass(entry.label)}</span>}
+                          <span className={`px-2 py-0.5 rounded text-[10px] font-mono font-bold border ${getLevelBadgeClass(entry.risk)}`}>{entry.risk} Risk</span>
+                        </div>
+                        <p className="text-foreground/90 italic font-serif break-words">"{entry.text}"</p>
+                      </div>
+                      <div className="flex items-center justify-end gap-2 shrink-0">
+                        <span className="px-3 py-1 rounded-lg bg-secondary text-foreground font-mono font-semibold">{entry.sentiment}</span>
+                        <button onClick={() => handleOpenHistory(entry)} className="px-3 py-1.5 rounded-lg bg-brand/10 hover:bg-brand/20 text-brand font-semibold transition-colors" title="Show the full analysis again">Open</button>
+                        <button onClick={() => void handleDeleteHistory(entry.id)} className="p-2 bg-red-500/10 text-red-500 rounded-lg hover:bg-red-500/20 transition-colors" title="Delete entry" aria-label="Delete entry"><Trash2 className="w-4 h-4"/></button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )
+            ) : pastSessions.length === 0 ? (
+              <div className="p-8 text-center text-muted-foreground text-xs">
+                No screening sessions yet. Finished Chat Screening sessions and their reports appear here.
+              </div>
             ) : (
               <div className="flex-1 overflow-y-auto space-y-3 pr-1">
-                {history.map((entry) => (
-                  <div key={entry.id} className="p-3.5 bg-background border border-border rounded-xl flex flex-col sm:flex-row sm:items-center justify-between text-xs gap-3 group transition-all hover:border-brand/50">
-                    <div className="flex-1 min-w-0">
-                      <div className="flex flex-wrap items-center gap-2 mb-1">
-                        <span className="font-mono font-bold text-brand">{entry.date} {entry.timestamp}</span>
-                        <span className={`px-2 py-0.5 rounded text-[10px] font-mono font-bold border ${getLevelBadgeClass(entry.risk)}`}>{entry.risk} Risk</span>
+                {pastSessions.map((s) => {
+                  const rep = s.report_json;
+                  return (
+                    <div key={s.session_id} className="p-3.5 bg-background border border-border rounded-xl flex flex-col sm:flex-row sm:items-center justify-between text-xs gap-3 transition-all hover:border-brand/50">
+                      <div className="flex-1 min-w-0 space-y-1">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="font-mono font-bold text-brand">{new Date(s.started_at).toLocaleString([], { month: 'short', day: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit' })}</span>
+                          {rep ? (
+                            <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-secondary border border-border">{rep.overall_state} · {rep.summary_label}</span>
+                          ) : (
+                            <span className="px-2 py-0.5 rounded-full text-[10px] font-mono bg-amber-500/10 text-amber-700 border border-amber-200">Not finished</span>
+                          )}
+                        </div>
+                        {rep && <p className="text-muted-foreground">{rep.message_count} message{rep.message_count === 1 ? '' : 's'} analysed{rep.dominant_sub_emotion ? ` · mostly ${rep.dominant_sub_emotion}` : ''}</p>}
                       </div>
-                      <p className="text-foreground/90 italic font-serif break-words">"{entry.text}"</p>
+                      {rep && (
+                        <button
+                          onClick={() => { setShowHistoryModal(false); navigate('/screening', { state: { openSessionId: s.session_id } }); }}
+                          className="px-3 py-1.5 rounded-lg bg-brand/10 hover:bg-brand/20 text-brand font-semibold transition-colors shrink-0"
+                        >
+                          View report
+                        </button>
+                      )}
                     </div>
-                    <div className="flex items-center justify-between sm:justify-end gap-2">
-                      <span className="px-3 py-1 rounded-lg bg-secondary text-foreground font-mono font-semibold">{entry.sentiment}</span>
-                      <button onClick={() => handleDeleteHistory(entry.id)} className="p-2 bg-red-500/10 text-red-500 rounded-lg opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity hover:bg-red-500/20" title="Delete Entry" aria-label="Delete entry"><Trash2 className="w-4 h-4"/></button>
-                    </div>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             )}
           </motion.div>

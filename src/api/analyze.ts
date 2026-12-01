@@ -54,7 +54,11 @@ export interface AnalysisResponse {
 // In dev, proxy handles /analyze. Can override with VITE_API_BASE_URL env if provided.
 import { API_BASE_URL as BASE_URL, apiUrls } from './config';
 
-export async function analyzeText(text: string, userUid?: string): Promise<AnalysisResponse> {
+export async function analyzeText(
+  text: string,
+  userUid?: string,
+  options: { saveHistory?: boolean } = {},
+): Promise<AnalysisResponse> {
   const startTime = performance.now();
 
   try {
@@ -63,7 +67,11 @@ export async function analyzeText(text: string, userUid?: string): Promise<Analy
       headers: {
         'Content-Type': 'application/json',
       },
-      body: JSON.stringify({ text, user_uid: userUid || 'guest' }),
+      body: JSON.stringify({
+        text,
+        user_uid: userUid || '',
+        save_history: options.saveHistory !== false,
+      }),
     });
 
     if (!response.ok) {
